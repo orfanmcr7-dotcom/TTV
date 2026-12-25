@@ -20,7 +20,7 @@
   <a class="brand" href="#top" aria-label="TTT Ventures, back to top">
     <svg viewBox="0 0 72 60" aria-hidden="true"><path fill="currentColor" d="M4 5h62l-8 10H36L21 36l13 19H22L8 36l14-21H11z"/><path fill="currentColor" d="M38 20h16L42 37l11 17H40L28 36z"/><path class="tick" d="M43 20h18l-9 11H35z"/></svg>
     <span>TTT Ventures</span></a>
-  <nav aria-label="Main"><a href="#design">Design a room</a><a href="#homes">Homes</a><a href="#commercial">Commercial</a><a href="#people">People</a></nav>
+  <nav aria-label="Main"><a href="#homes">Homes</a><a href="#commercial">Commercial</a><a href="#people">People</a></nav>
   <a class="btn" href="#contact">Request a quote</a>
 </header>
 
@@ -37,20 +37,16 @@
     <div class="cap" data-in=".35" data-out=".455"><h2>Then the bones.</h2><p>Studs, joists, rafters. Then pipe and wire, while the walls are still open.</p></div>
     <div class="cap" data-in=".48" data-out=".6"><h2>Then the skin.</h2><p>Sheathing, roof, windows, and brick laid course by course.</p></div>
     <div class="cap" data-in=".625" data-out=".71"><h2>Then we hand you the keys.</h2><p>Go on in. The door’s open.</p></div>
+    <div id="tour" role="group" aria-label="Walk through the finished house">
+      <video id="walk" muted playsinline preload="none" poster="./tour/start.webp" aria-label="A first-person walk through every room of the mansion"></video>
+      <div class="tbar"><button class="btn" type="button" id="tplay">Pause</button><p id="tname" aria-live="polite">Front door</p><div class="tsegs" id="tsegs" role="group" aria-label="Jump to a room"></div></div>
+    </div>
     <img id="real" src="./photos/kitchen-island.webp" alt="A finished TTT Ventures kitchen: white cabinetry, a dark island and pale plank floors" width="1000" height="667">
     <div id="seam" aria-hidden="true"></div>
     <div class="cap end" data-in=".862" data-out=".91"><h2>This kitchen is a 3D model.</h2></div>
     <div class="cap end" data-in=".945" data-out="2"><h2>This one is real.</h2><p>Same room, same spot. A kitchen TTT Ventures finished.</p></div>
     <div id="lens" aria-hidden="true"></div>
     <ol class="rail" id="rail" aria-label="Jump to a phase"></ol>
-  </div>
-</section>
-
-<section class="stage design" id="design" aria-label="Design the rooms">
-  <div class="pin dark" id="dpin">
-    <div class="cap dcap" data-in="-1" data-out=".24"><h2>Now make it yours.</h2><p>Take the top off and step into any room.</p></div>
-    <div class="cap dcap" id="dcta" data-in=".5" data-out="2"><h2>Nine rooms. Move anything.</h2><p>Every sofa, bed, lamp and rug is yours to drag, turn, recolour, swap or send back.</p>
-      <div class="row"><button class="btn solid" type="button" data-open="">Start designing</button></div><div class="row chips" id="droom"></div></div>
   </div>
 </section>
 
@@ -95,7 +91,6 @@
       <label for="f-name">Full name<input id="f-name" name="name" autocomplete="name" required></label>
       <label for="f-where">City or ZIP code<input id="f-where" name="where" autocomplete="postal-code" required></label>
       <label for="f-msg">What do you have in mind?<textarea id="f-msg" name="msg" rows="4" required></textarea></label>
-      <p class="attached" id="attached" hidden></p>
       <button class="btn solid" type="submit">Write the email</button>
       <p class="note" id="note" role="status">Opens your email app with everything filled in, ready to send.</p>
     </form>
@@ -110,13 +105,6 @@
   <p><a href="https://www.tttventuresgroupllc.com/privacy-policy">Privacy policy</a><br><a href="https://www.tttventuresgroupllc.com/sms-terms">SMS terms</a></p>
   <p>© 2026 TTT Ventures Group LLC</p></div>
 </div></footer>
-
-<div id="studio" role="dialog" aria-modal="true" aria-label="Room designer" hidden>
-  <div class="s-top"><div class="s-rooms" id="s-rooms" role="group" aria-label="Rooms"></div><button type="button" class="s-exit" data-act="exit">Close</button></div>
-  <div class="s-tools" id="s-tools" role="group" aria-label="View and history"></div>
-  <p class="s-say" id="s-say" role="status"></p>
-  <div class="s-panel"><div class="s-body" id="s-body"></div><div class="s-foot"><button type="button" class="btn solid" data-act="quote">Add my rooms to a quote</button></div></div>
-</div>
 
 <dialog id="box" aria-label="Project photo"><img alt=""><p></p><button class="btn" type="button" data-d="-1">Previous</button><button class="btn" type="button" data-d="1">Next</button><button class="btn" type="button" data-d="0">Close</button></dialog>
 <script type="module" src="/src/main.js"></script>

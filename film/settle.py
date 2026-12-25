@@ -1,0 +1,2 @@
+import bpy,sys; sys.argv=['merge.py','none','x','6']; src=open('merge.py').read(); exec(src[:src.index("src,out,it=")])
+o=bpy.data.objects['static']; I=np.load(D+'light/indirect.npy'); L=np.load(D+'light/direct.npy'); I=smooth(o,I); sys.argv[3]='1'; L=smooth(o,np.minimum(L,14)); np.save(D+'light/static_final.npy',(L+I).astype('f4')); np.save(D+'light/door_final.npy',np.load(D+'light/door_d_1.npy')); print('FINAL',(L+I).mean(0),np.percentile(L+I,[5,50,95,99.9]),flush=True)

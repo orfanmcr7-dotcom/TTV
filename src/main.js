@@ -2,9 +2,7 @@ import Lenis from 'lenis';
 import { PHOTOS, CAPABILITIES, EMAIL } from './content.js';
 import { clamp, lerp, range, smooth, outCubic } from './parts.js';
 import { makeWorld } from './world.js';
-import { fetchFurniture } from './real.js';
-import { makeStudio } from './studio.js';
-import { ROOMS } from './rooms.js';
+import { makeTour, HOLD } from './tour.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +23,7 @@ box.addEventListener('close', () => lenis?.start());
 /* ---------- quote form: composes an email, sends nothing by itself */
 $('#form').addEventListener('submit', (e) => {
   e.preventDefault(); const d = new FormData(e.target);
-  const body = `Hi TTT Ventures,\n\nProject: ${d.get('kind')}\nWhere: ${d.get('where')}\n\n${d.get('msg')}\n${plans() ? `\nMy room design:\n${plans()}\n` : ''}\n${d.get('name')}`;
+  const body = `Hi TTT Ventures,\n\nProject: ${d.get('kind')}\nWhere: ${d.get('where')}\n\n${d.get('msg')}\n\n${d.get('name')}`;
   location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`${d.get('kind')} quote: ${d.get('name')}`)}&body=${encodeURIComponent(body)}`;
   $('#note').textContent = `Your email app should be open. If it isn’t, write to ${EMAIL}.`;
 });
@@ -33,7 +31,7 @@ $('#form').addEventListener('submit', (e) => {
 /* ---------- lists that follow the scroll */
 $('#floors').innerHTML = CAPABILITIES.map((c) => `<li style="position:relative">${c}</li>`).join('');
 const PHASES = [['Finished', 0, 0.05], ['Drawing', 0.05, 0.235], ['Foundation', 0.235, 0.33], ['Framing', 0.33, 0.465], ['Shell', 0.465, 0.61], ['Handover', 0.61, 0.76], ['Inside', 0.76, 1]];
-const JUMP = [0, 0.19, 0.3, 0.44, 0.57, 0.675, 1];
+const JUMP = [0, 0.19, 0.3, 0.44, 0.57, 0.675, HOLD];
 $('#rail').innerHTML = PHASES.map(([n], i) => `<li><button type="button" data-i="${i}" aria-label="${n}">${n}</button></li>`).join('');
 
 /* ---------- scroll */
@@ -42,7 +40,9 @@ if (!still) lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
 const house = $('#top'), tower = $('#commercial'), contact = $('#contact'), pin = $('#pin'), nav = $('#nav');
 const glide = (y, duration = 1.6) => (lenis ? lenis.scrollTo(y, { duration, force: true }) : scrollTo(0, y));
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); glide(t.getBoundingClientRect().top + scrollY); history.replaceState(null, '', a.hash); if (a.className === 'skip') { t.tabIndex = -1; t.focus({ preventScroll: true }); } });
-const stageY = (p) => house.offsetTop + p * (house.offsetHeight - innerHeight);
+// the stage scrolls through p, but rests at the front door while the walkthrough plays
+const rest = () => house.offsetHeight * 160 / 1160, stageY = (p) => house.offsetTop + p * (house.offsetHeight - innerHeight - rest()) + (p > HOLD ? rest() : p === HOLD ? rest() * 0.12 : 0);
+const stageP = (r) => { const e = rest(), l = Math.max(1, r.height - innerHeight - e), x = -r.top, a = HOLD * l; return clamp(x < a ? x / l : x < a + e ? HOLD : (x - e) / l); };
 $('#rail').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) glide(stageY(JUMP[b.dataset.i]), 2.2); });
 $('#play').addEventListener('click', () => (lenis ? lenis.scrollTo(stageY(0.675), { duration: 17, easing: (t) => lerp(t, smooth(t), 0.6) }) : glide(stageY(0.3))));
 
@@ -52,18 +52,8 @@ let world = null; const canvas = $('#gl');
 try { world = makeWorld(canvas, CAPABILITIES.length, small); } catch (err) { root.classList.add('nogl'); console.info('3D is unavailable here, showing the plain page.', err.message); }
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('nogl'); world = null; });
 
-/* ---------- the room designer */
-let studio = null, attached = false; const plans = () => (attached && studio ? studio.summary() : '');
-function attach(on) { attached = on; const n = studio?.touched || 0, box = $('#attached'); box.hidden = !on || !n; box.innerHTML = `Your design for ${n} ${n === 1 ? 'room' : 'rooms'} goes with this. <button type="button">Leave it out</button>`; }
-$('#attached').addEventListener('click', (e) => { if (e.target.closest('button')) attach(false); });
-$('#droom').innerHTML = ROOMS.map((r) => `<button class="btn" type="button" data-open="${r.id}">${r.name}</button>`).join('');
-if (world) {
-  canvas.tabIndex = -1;
-  studio = makeStudio({ plan: world.rooms, canvas, cam: world.cam, still, onOpen: () => { lenis?.stop(); dirty = true; }, onClose: () => { lenis?.start(); dirty = true; attach(studio.touched > 0); }, onQuote: () => { attach(true); if (!studio.touched) $('#attached').hidden = true; glide($('#contact').offsetTop, 1.2); },
-    snapshot: (done) => { try { world.studio(); canvas.toBlob((b) => { if (!b) return done(false); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-ttt-room.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); done(true); }); } catch { done(false); } } });
-  $('#design').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) studio.show(b.dataset.open || null, b); });
-  attach(studio.touched > 0); setTimeout(async () => { await world?.settled(); await world?.warm(); dirty = true; await fetchFurniture(); await world?.warm(); dirty = true; }, 600);
-}
+const tour = makeTour({ still, plain: !world });
+if (world) setTimeout(async () => { await world?.settled(); await world?.warm(); dirty = true; }, 600);
 let W, H; const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; world?.resize(W, H); dirty = true; };
 addEventListener('resize', size); size();
 document.fonts?.ready.then(() => { dirty = true; });
@@ -75,7 +65,6 @@ addEventListener('pointermove', aim, { passive: true }); addEventListener('point
 
 const caps = $$('#pin .cap').map((el) => ({ el, a: +el.dataset.in, b: +el.dataset.out })), real = $('#real'), seam = $('#seam'), railLi = $$('#rail li'), floorLi = $$('#floors li'), crew = $('.crew img');
 const progress = (r) => clamp(-r.top / Math.max(1, r.height - innerHeight));
-const design = $('#design'), dcaps = $$('#dpin .cap').map((el) => ({ el, a: +el.dataset.in, b: +el.dataset.out }));
 function showCaps(list, p) { for (const c of list) { const i = outCubic(range(p, c.a, c.a + 0.022)), o = range(p, c.b - 0.018, c.b), v = i * (1 - o); c.el.style.opacity = v; c.el.style.visibility = v > 0.01 ? 'visible' : 'hidden'; c.el.style.transform = `translate3d(0,${(1 - i) * 36 - o * 28}px,0)`; } }
 
 // headings, photos and people swing up into place as they arrive, and lean towards the pointer
@@ -84,23 +73,22 @@ function measure() { for (const t of turns) { let e = t.el, y = 0; while (e) { y
 addEventListener('resize', measure); addEventListener('load', measure); measure();
 if (!touch && !still) $$('.photos button, .team li').forEach((el) => { el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--ty', (((e.clientX - r.left) / r.width - 0.5) * 14).toFixed(2)); el.style.setProperty('--tx', ((0.5 - (e.clientY - r.top) / r.height) * 12).toFixed(2)); }); el.addEventListener('pointerleave', () => { el.style.setProperty('--ty', 0); el.style.setProperty('--tx', 0); }); });
 const NIGHT = [[20, 3, 46], [6, 6, 0]];
-let lastP = -1, lastY = 0, lastT = -1, prev = 0, slow = 0, seen = 0, last = 0, seenV = -1, lastD = -1;
+let lastF = 0, lastP = -1, lastY = 0, lastT = -1, prev = 0, slow = 0, seen = 0, last = 0;
 
 function frame(now) {
   lenis?.raf(now); requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (studio?.open && world) { const a = studio.step(dt, W, H), b = world.rooms.tick(dt, still); if (a || b || dirty || world.rooms.version !== seenV) { world.studio(); seenV = world.rooms.version; dirty = false; } return; }
   const hr = house.getBoundingClientRect(), tr = tower.getBoundingClientRect(), cr = contact.getBoundingClientRect(), cw = crew.parentElement.getBoundingClientRect(), y = scrollY;
-  const dr = design.getBoundingClientRect(), onDesign = dr.top < innerHeight && dr.bottom > 0 && hr.bottom < innerHeight + 1;
   for (const t of turns) { const v = outCubic(clamp((y + innerHeight - t.top) / (innerHeight * 0.5))); if (Math.abs(v - t.v) > 0.002) { t.v = v; t.el.style.setProperty('--v', v.toFixed(3)); } }
   const onHouse = hr.bottom > 0, onTower = tr.top < innerHeight && tr.bottom > 0, onContact = cr.top < innerHeight && cr.bottom > 0;
 
   // nav: out of the way going down, back going up
   if (Math.abs(y - lastY) > 4) { nav.classList.toggle('up', y > lastY && y > 200); lastY = y; }
-  const p = progress(hr), day = p > 0.27 && p < 0.615, under = (r) => r.top < 40 && r.bottom > 40;
-  nav.classList.toggle('dark', (onHouse && day) || (!under(hr) && !under(tr) && !under(cr) && !under(design.getBoundingClientRect())) || under(dr)); nav.classList.toggle('red', under(tr));
+  const p = stageP(hr), day = p > 0.27 && p < 0.615, under = (r) => r.top < 40 && r.bottom > 40;
+  nav.classList.toggle('dark', (onHouse && day) || (!under(hr) && !under(tr) && !under(cr))); nav.classList.toggle('red', under(tr));
   if (cw.top < innerHeight && cw.bottom > 0 && !still) crew.style.transform = `translate3d(0,${-15 * clamp((innerHeight - cw.top) / (innerHeight + cw.height))}%,0)`;
   if (!world) return;
-  if (onHouse || onTower || onDesign) { const gap = now - prev; if (gap < 400) { seen++; if (gap > 30) slow++; } if (seen >= 60) { if (slow > 36 && world.relax()) dirty = true; seen = slow = 0; } }
+  const film = tour.step(onHouse ? p : -1);
+  if (onHouse || onTower) { const gap = now - prev; if (gap < 400) { seen++; if (gap > 30) slow++; } if (seen >= 60) { if (slow > 36 && world.relax()) dirty = true; seen = slow = 0; } }
   prev = now;
 
   // lens
@@ -109,11 +97,8 @@ function frame(now) {
   if (now > lens.until) { const a = still ? 0.6 : now / 1000, m = W / H < 0.9; lens.tx = W * (m ? 0.5 : 0.66) + Math.sin(a * 0.42) * W * (m ? 0.26 : 0.17); lens.ty = H * (m ? 0.34 : 0.5) + Math.sin(a * 0.71) * H * 0.1; }
   const k = still ? 1 : 0.14; lens.x = lerp(lens.x, lens.tx, k); lens.y = lerp(lens.y, lens.ty, k); lens.r = lerp(lens.r, full * lensOn, still ? 1 : 0.1); if (lens.r < 0.5) lens.r = 0;
 
-  if (onDesign) {
-    const q = progress(dr); showCaps(dcaps, dr.top > innerHeight * 0.5 ? -9 : q); if (Math.abs(q - lastD) > 1e-5 || dirty || world.rooms.version !== seenV) { world.design(q, dt, still); lastD = q; seenV = world.rooms.version; } lastP = -1; if (lens.r) { lens.r = 0; lensEl.style.opacity = 0; }
-  } else if (onHouse) {
-    lastD = -1;
-    if (Math.abs(p - lastP) > 1e-5 || lens.r > 0 || dirty) world.house(p, lens, W > 860 ? 0.18 : 0);
+  if (onHouse) {
+    if (film < 1 && (Math.abs(p - lastP) > 1e-5 || lens.r > 0 || dirty || film !== lastF)) world.house(p, lens, W > 860 ? 0.18 : 0);
     if (Math.abs(p - lastP) > 1e-5 || dirty) {
       pin.classList.toggle('dark', day); pin.style.setProperty('--shade', day ? 0 : p > 0.08 && p < 0.27 ? 0.35 : p > 0.8 ? 0.7 : 1);
       showCaps(caps, p);
@@ -121,6 +106,7 @@ function frame(now) {
       PHASES.forEach(([, a, b], i) => { railLi[i].style.setProperty('--k', `${range(p, a, b) * 100}%`); railLi[i].classList.toggle('on', p >= a && (p < b || i === PHASES.length - 1)); });
       lastP = p;
     }
+    lastF = film;
     lensEl.style.opacity = lens.r > 2 ? 1 : 0; lensEl.style.transform = `translate3d(${lens.x}px,${lens.y}px,0)`; lensEl.style.setProperty('--d', `${lens.r * 2}px`);
   } else if (onTower) {
     const t = progress(tr), f = clamp(t / 0.96); world.tower(f, still ? 0 : now);

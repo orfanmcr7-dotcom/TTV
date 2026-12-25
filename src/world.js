@@ -6,15 +6,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { N8AOPass } from 'n8ao';
-import roomLight from '@pmndrs/assets/hdri/apartment.exr.js';
 import { makeHouse, DOOR_X } from './house.js';
 import { makeTower } from './tower.js';
-import { makePlan } from './plan.js';
 import { surface, flat, onArrive, settled } from './real.js';
 import { shared, mat, clamp, lerp, range, smooth } from './parts.js';
 
 // scroll windows of the house stage
-export const BEATS = { rewind: [0.05, 0.16], build: [0.23, 0.66], door: [0.7, 0.755], walk: [0.7, 0.86], photo: [0.9, 0.955] };
+export const BEATS = { rewind: [0.05, 0.16], build: [0.23, 0.66], door: [0.768, 0.79], walk: [0.7, 0.86], photo: [0.9, 0.955] };
 export const buildAt = (p) => (p < 0.2 ? 1 - smooth(range(p, ...BEATS.rewind)) : range(p, ...BEATS.build));
 
 const PITCH = 70 / 540; // the photo's horizon sits 70 px above centre at 1080 wide
@@ -64,9 +62,9 @@ export function makeWorld(canvas, floors, small) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; // redrawn only when the build moves
   let posed = ''; const shadows = (key) => { if (key !== posed) { posed = key; renderer.shadowMap.needsUpdate = true; } };
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  // light measured from real places: a park for the outdoors, an apartment for the rooms
+  // light measured from a real place outdoors
   const pm = new THREE.PMREMGenerator(renderer), real = (uri) => { const bin = atob(uri.split(',')[1]), u = Uint8Array.from(bin, (c) => c.charCodeAt(0)), d = new EXRLoader().parse(u.buffer), t = new THREE.DataTexture(d.data, d.width, d.height, d.format, d.type); t.colorSpace = d.colorSpace || THREE.LinearSRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const e = pm.fromEquirectangular(t).texture; t.dispose(); return e; };
-  let env = null, envDusk = null; const indoor = real(roomLight);
+  let env = null, envDusk = null;
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#fff', 80, 260);
   const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 900);
   const house = makeHouse(); scene.add(house.group, house.yard, house.rig);
@@ -86,10 +84,6 @@ export function makeWorld(canvas, floors, small) {
   const relight = () => { env?.dispose(); envDusk?.dispose(); env = skyEnv(dayPic, 0.45, '#6f7560'); envDusk = skyEnv(duskPic, 0.8, '#3a3c3a'); scene.environment = env; tower.scene.environment = envDusk; };
   relight(); let lit = 0;
 
-  // the furnished ground floor, in its own bright studio
-  const rooms = makePlan(small); rooms.scene.environment = indoor; renderer.localClippingEnabled = true;
-  const roomSky = dome({}); roomSky.material.uniforms.a.value.set('#dfe4e8'); roomSky.material.uniforms.b.value.set('#b9c6d6'); rooms.scene.add(roomSky);
-  const lid = (on, y = 0) => { const to = on ? rooms.scene : scene; if (house.group.parent !== to) { to.add(house.group, house.yard, greens); posed = ''; } house.group.position.set(on ? -DOOR_X : 0, on ? y - 0.12 : 0, 0); house.yard.position.set(on ? -DOOR_X : 0, on ? -0.12 : 0, 0); greens.position.copy(house.yard.position); };
   onArrive(() => { posed = ''; const n = [dayPic, duskPic].filter((q) => q.value.image?.width > 1).length; if (n !== lit) { lit = n; relight(); } });
 
   const [plan, size] = blueprint(small ? 2048 : 3072), bp = { value: 0 }, draw = { value: 0 };
@@ -166,7 +160,7 @@ export function makeWorld(canvas, floors, small) {
     relax() { if (fine) { fine = false; composer?.dispose(); composer = null; return true; } if (dpr * 0.8 < 0.75) return false; ease *= 0.8; resize(W, H); return true; },
     /** lens: {x, y, r} in CSS pixels, or null. shift moves the picture sideways to leave room for type. */
     house(p, lens, shift = 0, view = null) {
-      lid(false); house.group.visible = true; const portrait = W / H < 0.9, b = buildAt(p), [dusk, inside] = light(p);
+      house.group.visible = true; const portrait = W / H < 0.9, b = buildAt(p), [dusk, inside] = light(p);
       if (lens && lens.r > 0.5) shared.uLens.value.set(lens.x * dpr, (H - lens.y) * dpr, lens.r * dpr); else shared.uLens.value.z = 0;
       house.pose(b, dusk, smooth(range(p, ...BEATS.door)), inside);
       bp.value = p < 0.2 ? smooth(range(p, 0.08, 0.14)) : 1 - smooth(range(p, 0.24, 0.3)); draw.value = range(p, 0.09, 0.165);
@@ -179,20 +173,9 @@ export function makeWorld(canvas, floors, small) {
       const s = shift * (1 - smooth(range(p, 0.66, 0.74))); if (portrait) cam.setViewOffset(W, H, 0, H * 0.1 * (1 - k), W, H); else cam.setViewOffset(W, H, -W * s, 0, W, H);
       cam.updateProjectionMatrix(); renderer.toneMappingExposure = lerp(1.05, 0.9, inside); shadows(`h${p}`); draw3(scene, 1.6);
     },
-    rooms, cam,
-    /** The mansion lifts away like a lid, and the furniture lands in every room below. */
-    design(p, dt, still) {
-      const portrait = W / H < 0.9, up = smooth(range(p, 0.06, 0.36)), a = lerp(-0.5, 0.5, smooth(range(p, 0, 1))), t = lerp(0.24, 0.98, smooth(range(p, 0.04, 0.4))), d = lerp(66, 60, up) * (portrait ? 1.65 : W / H < 1.35 ? 1.2 : 1);
-      lid(true, up * 40); house.group.visible = up < 0.98; house.pose(1, 0, 0, 0); roomSky.material.uniforms.uPhoto.value = 1; shared.uLens.value.z = 0; shared.uDusk.value = 0;
-      rooms.stage(range(p, 0.22, 0.74)); rooms.tick(dt, still); rooms.light();
-      cam.position.set(Math.sin(a) * Math.cos(t) * d, Math.sin(t) * d + 3 * (1 - up), 1 + Math.cos(a) * Math.cos(t) * d); cam.lookAt(0, 4 * (1 - up), 1); cam.fov = 36; shade.set('#ffffff'); trees(1 - smooth(range(p, 0.05, 0.2)), 1);
-      if (portrait) cam.setViewOffset(W, H, 0, H * 0.14, W, H); else cam.setViewOffset(W, H, -W * lerp(0.13, 0.19, up), 0, W, H); cam.updateProjectionMatrix();
-      renderer.toneMappingExposure = 0.95; shadows(`d${p.toFixed(5)}${rooms.version}`); draw3(rooms.scene);
-    },
-    studio() { lid(true); shade.set('#ffffff').lerp(C.set('#2d3350'), rooms.dark); trees(rooms.standing ? 1 : 0, 1); house.group.visible = false; house.pose(1, 0, 0, 0); roomSky.material.uniforms.uMixS.value = rooms.dark; roomSky.material.uniforms.uGain.value = lerp(1.35, 0.5, rooms.dark); shared.uDusk.value = 0; shared.uLens.value.z = 0; rooms.light(); renderer.toneMappingExposure = 0.95; shadows(`s${rooms.version}`); draw3(rooms.scene, 0.7, 2.2); },
     settled,
     /** Compile the later scenes while the visitor is still looking at the first one. */
-    async warm() { house.pose(1, 0, 0, 0); lid(true); house.group.visible = true; const a = renderer.compileAsync(rooms.scene, cam); lid(false); const b = renderer.compileAsync(tower.scene, cam); await Promise.all([a, b]); },
+    async warm() { house.pose(1, 0, 0, 0); house.group.visible = true; await Promise.all([renderer.compileAsync(scene, cam), renderer.compileAsync(tower.scene, cam)]); },
     tower(p, time) {
       const portrait = W / H < 0.9; shared.uLens.value.z = 0; shared.uDusk.value = 0; renderer.toneMappingExposure = 1; shared.uLit.value = smooth(range(p, 0.72, 0.96)); tower.pose(p, time); tower.camera(cam, p, portrait);
       if (portrait) cam.setViewOffset(W, H, 0, -H * 0.17, W, H); else cam.setViewOffset(W, H, -W * 0.19, 0, W, H);

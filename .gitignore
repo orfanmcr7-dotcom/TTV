@@ -5,3 +5,13 @@ ttt-ventures-preview.html
 .env*
 *.log
 .DS_Store
+__pycache__/
+film/tex/
+film/scans/
+film/light/
+film/wide*/
+film/tall*/
+film/*.blend*
+film/*.npy
+film/*.npz
+film/*.png
