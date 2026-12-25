@@ -1,12 +1,12 @@
 // Fourteen floors, one for each capability on TTT's commercial page.
 import * as THREE from 'three';
-import { Kit, mat, clamp, smooth } from './parts.js';
+import { Kit, mat, clamp, range, smooth } from './parts.js';
 
 export const FLOOR = 1.32;
 export function makeTower(n) {
   const scene = new THREE.Scene(), kit = new Kit(), RED = '#c62738';
-  scene.background = new THREE.Color(RED); scene.fog = new THREE.Fog(RED, 58, 125);
-  const white = mat('#f4f1ec'), navy = mat('#132238', { roughness: 0.14, metalness: 0.55 }), block = mat('#8d1826'), core = mat('#d9d4cb');
+  scene.fog = new THREE.Fog('#4b4560', 60, 190);
+  const white = mat('#d8d4cc', { tex: 'concrete', bump: 0.5 }), navy = mat('#132238', { roughness: 0.14, metalness: 0.55, pattern: 'office' }), block = mat('#5b5763', { tex: 'concrete', pattern: 'city', roughness: 0.7 }), core = mat('#d9d4cb');
   const W = 8, D = 6.4;
   for (let i = 0; i < n; i++) {
     const y = i * FLOOR, t = i / (n + 1), d = 0.9 / (n + 1), o = (k, from) => ({ t: t + k * d, d: d * 1.1, from });
@@ -25,9 +25,9 @@ export function makeTower(n) {
 
   // the neighbourhood, one shade off the ground
   const city = new Kit(); let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = -7; i <= 7; i++) for (let j = -7; j <= 3; j++) { if (Math.abs(i) < 2 && j > -2) continue; const h = 1 + r() * 5 * (j < -2 ? 1.5 : 0.6); city.add(block, i * 7.5 + r() * 1.5, h / 2, j * 7.5 + r(), 4 + r() * 1.8, h, 4 + r() * 1.8); }
-  city.finish(); city.pose(1); scene.add(city.group);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat('#86121f')); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  for (let i = -7; i <= 7; i++) for (let j = -7; j <= 3; j++) { if (Math.abs(i) < 2 && j > -2) continue; const h = 1 + r() * 5 * (j < -2 ? 1.5 : 0.6); city.add(block, i * 7.5 + r() * 1.5, h / 2, j * 7.5 + r(), 4 + r() * 1.8, h, 4 + r() * 1.8, { t: Math.hypot(i, j) * 0.07, d: 0.3, from: [0, -h - 1, 0] }); }
+  city.finish(); scene.add(city.group);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), mat('#4a4852', { tex: 'concrete', scale: 3 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   // tower crane: lattice drawn from thin boxes
   const crane = new THREE.Group(), jib = new THREE.Group(), mast = new Kit(), arm = new Kit(), hh = n * FLOOR + 5;
@@ -42,21 +42,21 @@ export function makeTower(n) {
   const load = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.16, 0.7), white); load.castShadow = true; load.position.x = 7.5;
   jib.add(arm.group, cable, load); jib.position.y = hh; crane.add(mast.group, jib); crane.position.set(-6.2, 0, -3.4); scene.add(crane);
 
-  scene.add(new THREE.HemisphereLight('#ffffff', '#c62738', 1.5));
-  const sun = new THREE.DirectionalLight('#fff4e6', 3.2); sun.position.set(18, 34, 22); sun.target.position.set(0, 9, 0);
+  scene.add(new THREE.HemisphereLight('#b9b4d6', '#4a4452', 1.1));
+  const sun = new THREE.DirectionalLight('#ffc79a', 2.1); sun.position.set(18, 34, 22); sun.target.position.set(0, 9, 0);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
   return {
     scene,
     pose(p, time) {
-      kit.pose(p * 1.0);
-      const lv = clamp(p * (n + 1), 0, n) * FLOOR;
+      const b = range(p, 0, 0.8); kit.pose(b); city.pose(range(p, -0.1, 0.3));
+      const lv = clamp(b * (n + 1), 0, n) * FLOOR;
       jib.rotation.y = -0.3 + Math.sin(p * 16) * 0.75 + time * 0.00004;
       const drop = Math.max(1.5, hh - lv - 1.8 - Math.sin(p * 40) * 1); cable.scale.y = drop; cable.position.y = -drop / 2; load.position.y = -drop;
     },
     camera(cam, p, portrait) {
-      const e = smooth(p), a = 0.95 - e * 1.5, r = portrait ? 50 + e * 14 : 33 + e * 9, y = 3 + e * 15;
+      const e = smooth(p), a = 1.15 - e * 2.5, r = portrait ? 50 + e * 14 : 33 + e * 9, y = 3 + e * 15;
       cam.position.set(Math.sin(a) * r, y + 5 - e * 3, Math.cos(a) * r);
       cam.lookAt(0, 4.5 + e * (portrait ? 6 : 7), 0); cam.fov = portrait ? 42 : 40;
     },
