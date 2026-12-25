@@ -1,0 +1,7 @@
+node_modules/
+dist/
+ttt-ventures-preview.html
+*.zip
+.env*
+*.log
+.DS_Store

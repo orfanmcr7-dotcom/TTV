@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTT Ventures | Class A general contractor in DC, Maryland and Virginia</title>
+<meta name="description" content="Custom homes, full remodels and commercial build-outs across Washington, DC, Maryland and Virginia. Scroll to watch a house get built.">
+<!-- Concept for TTT Ventures. Remove the next line when it goes live on their domain. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1830">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#homes">Skip the build and see the work</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="TTT Ventures, back to top">
+    <svg viewBox="0 0 72 60" aria-hidden="true"><path fill="currentColor" d="M4 5h62l-8 10H36L21 36l13 19H22L8 36l14-21H11z"/><path fill="currentColor" d="M38 20h16L42 37l11 17H40L28 36z"/><path class="tick" d="M43 20h18l-9 11H35z"/></svg>
+    <span>TTT Ventures</span></a>
+  <nav aria-label="Main"><a href="#homes">Homes</a><a href="#commercial">Commercial</a><a href="#people">People</a></nav>
+  <a class="btn" href="#contact">Request a quote</a>
+</header>
+
+<main>
+<section class="stage" id="top" aria-label="Watch a house get built">
+  <div class="pin" id="pin">
+    <div class="cap hero" data-in="-1" data-out=".06">
+      <h1>Look behind the walls.</h1>
+      <p>We care about the part you’ll never see. TTT Ventures is a Class A general contractor building custom homes, remodels and commercial spaces across DC, Maryland and Virginia.</p>
+      <div class="row"><a class="btn solid" href="#contact">Request a quote</a><button class="btn" id="play" type="button">Watch it get built</button></div>
+    </div>
+    <div class="cap" data-in=".135" data-out=".225"><h2>It starts as a drawing.</h2><p>Planning, custom drawings, permits and inspections. We handle them before a shovel moves.</p></div>
+    <div class="cap" data-in=".25" data-out=".325"><h2>Then the ground.</h2><p>A strong foundation, in every sense.</p></div>
+    <div class="cap" data-in=".35" data-out=".455"><h2>Then the bones.</h2><p>Studs, joists, rafters. Then pipe and wire, while the walls are still open.</p></div>
+    <div class="cap" data-in=".48" data-out=".6"><h2>Then the skin.</h2><p>Sheathing, roof, windows, and brick laid course by course.</p></div>
+    <div class="cap" data-in=".625" data-out=".71"><h2>Then we hand you the keys.</h2><p>Go on in. The door’s open.</p></div>
+    <img id="real" src="./photos/kitchen-island.webp" alt="A finished TTT Ventures kitchen: white cabinetry, a dark island and pale plank floors" width="1000" height="667">
+    <div id="seam" aria-hidden="true"></div>
+    <div class="cap end" data-in=".862" data-out=".91"><h2>This kitchen is a 3D model.</h2></div>
+    <div class="cap end" data-in=".945" data-out="2"><h2>This one is real.</h2><p>Same room, same spot. A kitchen TTT Ventures finished.</p></div>
+    <div id="lens" aria-hidden="true"></div>
+    <ol class="rail" id="rail" aria-label="Jump to a phase"></ol>
+  </div>
+</section>
+
+<section class="homes" id="homes">
+  <div class="wrap">
+    <div class="head"><h2>Homes people actually live in</h2>
+      <p>Custom homes from the ground up, and full kitchen, bathroom and basement remodels. These are our jobs, photographed on site.</p></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter photos"></div>
+    <div class="photos" id="photos"></div>
+  </div>
+</section>
+
+<section class="stage tower" id="commercial" aria-label="Commercial construction">
+  <div class="pin">
+    <div class="tcopy">
+      <h2>One contractor, every floor.</h2>
+      <p>Offices, restaurants, medical and consumer spas, doctors’ offices, apartment and condo build-outs, charter schools and universities.</p>
+      <ol id="floors" reversed></ol>
+    </div>
+  </div>
+</section>
+
+<section class="people" id="people">
+  <figure class="crew"><img src="./photos/crew.webp" alt="Three TTT crew members in branded shirts installing kitchen cabinets" loading="lazy" width="1433" height="1075"></figure>
+  <div class="wrap">
+    <div class="head"><h2>You’ll know who’s in your house</h2>
+      <p>Class A licensed, fully bonded and insured. You get a detailed quote, a budget we work within, and a crew with our name on their backs.</p></div>
+    <ul class="team">
+      <li><img src="./photos/jay.webp" alt="Jay Taneja" loading="lazy" width="760" height="950"><h3>Jay Taneja</h3><b>Founder and CEO</b><p>An experienced real estate broker, listed in 30 under 30 by the NVAR.</p></li>
+      <li><img src="./photos/kevin.webp" alt="Kevin Cespedes" loading="lazy" width="768" height="960"><h3>Kevin Cespedes</h3><b>COO and Project Director</b><p>Coordinates the teams, manages the budgets and keeps clients satisfied.</p></li>
+      <li><img src="./photos/nisma.webp" alt="Nisma Aly" loading="lazy" width="760" height="908"><h3>Nisma Aly</h3><b>President</b><p>Oversees growth, operations, finances and client relations.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="ccopy"><h2>What are we building?</h2><p>A new home, a new kitchen, a place for your business to grow. Tell us what you’re thinking.</p><p><a href="mailto:info@tttventuresgroupllc.com">info@tttventuresgroupllc.com</a></p></div>
+    <form id="form">
+      <fieldset><legend>It’s a</legend><div class="chips">
+        <label><input type="radio" name="kind" value="Custom home" checked><span>Custom home</span></label><label><input type="radio" name="kind" value="Remodel"><span>Remodel</span></label><label><input type="radio" name="kind" value="Commercial space"><span>Commercial space</span></label></div></fieldset>
+      <label for="f-name">Full name<input id="f-name" name="name" autocomplete="name" required></label>
+      <label for="f-where">City or ZIP code<input id="f-where" name="where" autocomplete="postal-code" required></label>
+      <label for="f-msg">What do you have in mind?<textarea id="f-msg" name="msg" rows="4" required></textarea></label>
+      <button class="btn solid" type="submit">Write the email</button>
+      <p class="note" id="note" role="status">Opens your email app with everything filled in, ready to send.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p class="line">Turning transactions into relationships.</p>
+  <div class="cols"><p>TTT Ventures Group LLC<br>Class A general contractor<br>Washington, DC, Maryland and Virginia</p>
+  <p><a href="https://www.instagram.com/tttventuresgroup/">Instagram</a><br><a href="https://www.facebook.com/people/TTT-Ventures-Group-LLC/61569910832110/">Facebook</a></p>
+  <p><a href="https://www.tttventuresgroupllc.com/privacy-policy">Privacy policy</a><br><a href="https://www.tttventuresgroupllc.com/sms-terms">SMS terms</a></p>
+  <p>© 2026 TTT Ventures Group LLC</p></div>
+</div></footer>
+
+<dialog id="box" aria-label="Project photo"><img alt=""><p></p><button class="btn" type="button" data-d="-1">Previous</button><button class="btn" type="button" data-d="1">Next</button><button class="btn" type="button" data-d="0">Close</button></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
