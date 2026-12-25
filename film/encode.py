@@ -1,10 +1,10 @@
-# joins the frames into the web film; the built frames are sharpened to match their rendered neighbours, so the picture does not pulse
+# joins the frames into the web film, in short groups with no look-ahead frames so src/reel.js can step through it either way; the built frames are sharpened to match their rendered neighbours, so the picture does not pulse
 import cv2,numpy as np,subprocess,sys,os
 from path import camera
 A=dict(a.split('=') for a in sys.argv[1:]); src,out=A['src'],A['out']; C=camera(); n=C['n']; a,b=[int(q) for q in A.get('f',f'0:{n}').split(':')]; b=min(b,n); FULL=int(np.argmax(C['y']>-.6))+1; cv2.setNumThreads(1)
 im=lambda f: cv2.imread(f'{src}/{f:05d}.jpg').astype('f4')
 S=lambda i: cv2.Laplacian(cv2.cvtColor(i,cv2.COLOR_BGR2GRAY),cv2.CV_32F).std()
-H,W=im(a).shape[:2]; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset',A.get('preset','slow'),'-crf',A.get('crf','22'),'-profile:v','high','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-vf','scale=out_color_matrix=bt709:out_range=tv','-g','60','-x264-params','aq-mode=3:aq-strength=0.9','-threads',A.get('t','4'),'-movflags','+faststart','-an',out],stdin=subprocess.PIPE)
+H,W=im(a).shape[:2]; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset',A.get('preset','slow'),'-crf',A.get('crf','22'),'-profile:v','high','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-vf','scale=out_color_matrix=bt709:out_range=tv','-g',A.get('g','12'),'-keyint_min',A.get('g','12'),'-sc_threshold','0','-bf','0','-x264-params','aq-mode=3:aq-strength=0.9','-threads',A.get('t','4'),'-movflags','+faststart','-an',out],stdin=subprocess.PIPE)
 key={}; rec=[]
 def ks(f):
     if f not in key: key[f]=S(im(f))

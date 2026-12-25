@@ -25,7 +25,7 @@ main > section, footer { position: relative; z-index: 1; }
 .brand { display: flex; align-items: center; gap: 12px; font-weight: 760; font-stretch: 116%; font-size: 19px; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; } .brand svg { width: 42px; } .brand .tick { fill: #e8384b; } .nav.red .tick { fill: #0c1830; }
 .nav .btn { min-height: 44px; }
 
-.stage { height: 1160svh; } .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; color: #fff; touch-action: pan-y; }
+.stage { height: 2600svh; } .nofilm .stage { height: 1000svh; } .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; color: #fff; touch-action: pan-y; }
 .pin.dark { color: var(--ink); }
 .pin::before { content: ''; position: absolute; inset: 0; background: linear-gradient(75deg, rgb(8 16 34 / .62), transparent 52%); opacity: var(--shade, 1); pointer-events: none; }
 .cap { position: absolute; left: var(--pad); bottom: 120px; width: min(500px, 100% - 2 * var(--pad)); opacity: 0; visibility: hidden; will-change: transform, opacity; }
@@ -37,9 +37,9 @@ main > section, footer { position: relative; z-index: 1; }
 #seam { position: absolute; inset: 0 auto; left: 100%; width: 4px; margin-left: -2px; background: var(--red); opacity: 0; }
 #lens { position: absolute; left: 0; top: 0; width: 2px; height: 2px; margin: -1px; opacity: 0; pointer-events: none; }
 #lens::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--d, 0px); height: var(--d, 0px); translate: -50% -50%; border: 2px solid #fff; border-radius: 50%; }
-#tour { position: absolute; inset: 0; opacity: 0; visibility: hidden; background: #0b0d12; overflow: hidden; } #walk { width: 100%; height: 100%; object-fit: cover; display: block; }
+#tour { position: absolute; inset: 0; opacity: 0; visibility: hidden; background: #0b0d12; overflow: hidden; } #walk, #reel { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } #walk[hidden], #reel[hidden] { display: none; }
 #tour::after { content: ''; position: absolute; inset: auto 0 0; height: 240px; background: linear-gradient(transparent, rgb(6 8 14 / .72)); pointer-events: none; }
-.tbar { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 100px; display: flex; align-items: center; gap: 18px; color: #fff; } .tbar .btn { min-width: 104px; min-height: 44px; } #tname { margin: 0; width: 11.5em; font-weight: 700; font-size: 20px; }
+.tbar { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 100px; display: flex; align-items: center; gap: 18px; color: #fff; } .tbar .btn { min-width: 104px; min-height: 44px; } #tname { margin: 0; width: 11.5em; font-weight: 700; font-size: 20px; } #thint { position: absolute; left: 0; bottom: 100%; margin: 0 0 12px; font-size: clamp(36px, 4.6vw, 72px); font-weight: 780; font-stretch: 118%; line-height: .98; letter-spacing: -.035em; pointer-events: none; }
 .tsegs { flex: 1; display: flex; gap: 4px; } .tsegs button { flex: var(--w, 1) 1 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; } .tsegs button::before { content: ''; display: block; height: 4px; background: linear-gradient(90deg, #fff var(--k, 0%), rgb(255 255 255 / .34) 0); } .tsegs button:hover::before { height: 8px; }
 .rail { position: absolute; left: var(--pad); right: var(--pad); bottom: 28px; display: flex; align-items: flex-start; gap: 10px; }
 .rail li { flex: 1; } .rail button { display: flex; flex-direction: column; width: 100%; min-height: 44px; padding: 10px 0 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; opacity: .75; }
@@ -82,11 +82,11 @@ footer { background: var(--red); color: #fff; padding-block: clamp(48px, 7vw, 10
   body { font-size: 16px; } .nav nav { display: none; } .nav .btn { margin-left: auto; padding: 0 16px; font-size: 14px; white-space: nowrap; } .brand { font-size: 17px; gap: 9px; } .brand svg { width: 34px; } .nav { padding-block: 12px; gap: 12px; }
   .pin::before { background: linear-gradient(0deg, rgb(8 16 34 / .8), transparent 62%); }
   .cap { bottom: 96px; } .cap p, .head p, .ccopy p { font-size: 17px; margin-top: 12px; } .row { margin-top: 20px; }
-  .tbar { bottom: 74px; flex-wrap: wrap; gap: 6px 14px; } .tsegs { flex: 1 0 100%; gap: 3px; } #tname { width: auto; font-size: 18px; }
+  .tbar { bottom: 74px; flex-wrap: wrap; gap: 6px 14px; } .tsegs { order: 1; flex: 1 0 100%; gap: 3px; } .tbar .btn { min-width: 0; padding-inline: 16px; font-size: 15px; } #tplay { width: 74px; } #tname { flex: 1 1 0; width: auto; min-width: 0; font-size: 17px; line-height: 1.1; }
   .rail { bottom: 16px; gap: 5px; } .rail button { font-size: 0; } .rail .on button { font-size: 13px; white-space: nowrap; overflow: visible; }
   .head, .contact::before { content: ''; position: absolute; inset: 0; background: linear-gradient(15deg, rgb(8 16 34 / .82), transparent 60%); } .contact .wrap { position: relative;  grid-template-columns: minmax(0, 1fr); } .photos { gap: 8px; } .photos button { flex-basis: calc(var(--r) * 190px); }
   .tcopy { width: auto; right: var(--pad); justify-content: flex-start; padding-top: 84px; } .tcopy > p { font-size: 15px; line-height: 1.4; } .tower .pin::before { background: linear-gradient(rgb(12 24 48 / .92) 30%, transparent 54%); } #floors { margin-top: 16px; } #floors li { display: none; font-size: 21px; } #floors .on { display: block; transform: none; padding-left: 28px; } #floors .on::before { left: 0; }
-  .shop { display: flex; overflow-x: auto; } .shop button { flex: 0 0 104px; } .crew { height: 74vw; } .team { grid-template-columns: minmax(0, 1fr); gap: 44px; } .contact { padding-top: 62svh; }
+  .crew { height: 74vw; } .team { grid-template-columns: minmax(0, 1fr); gap: 44px; } .contact { padding-top: 62svh; }
 }
 @media (max-height: 720px) and (min-width: 861px) { .cap { bottom: 96px; } h1 { font-size: clamp(44px, 6vw, 84px); } .tcopy h2 { font-size: 40px; } .tcopy > p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

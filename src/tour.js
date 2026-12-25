@@ -1,35 +1,51 @@
-// The first-person walkthrough: a film that takes over at the front door and plays while the page rests there.
+// The first-person walkthrough: the visitor's scroll walks the camera through the house, forwards or back.
 import MARKS from './tour.json';
-import { clamp, range, smooth } from './parts.js';
+import { clamp } from './parts.js';
+import { makeReel, canReel } from './reel.js';
 
-export const HOLD = 0.785; // where on the house stage the page rests
-const $ = (s) => document.querySelector(s);
+export const HOLD = 0.785; // where on the house stage the build rests while the walk takes over
+export const WALK = [0.757, 0.845]; // the stretch of the stage, around that rest, that the walk covers
+const $ = (s) => document.querySelector(s), FPS = 30;
 
-export function makeTour({ still, plain }) {
-  const box = $('#tour'), v = $('#walk'), play = $('#tplay'), name = $('#tname'), segs = $('#tsegs'), { seconds, rooms } = MARKS, end = (i) => rooms[i + 1]?.[1] ?? seconds;
-  let asked = false, dead = false, wants = !still, shown = -1, on = false, room = -1, ready = 0, idle = 0, last = 0;
-  const load = () => { if (asked) return; asked = true; v.src = innerWidth / innerHeight < 0.9 ? './tour/walk-tall.mp4' : './tour/walk.mp4'; v.preload = 'auto'; v.load(); };
-  v.addEventListener('error', () => { if (asked) dead = true; }); // no film: the 3D camera walks in by itself
-  if (plain) { load(); v.controls = true; return { step: () => 0 }; }
+/** scrollTo(walk 0..1), skip() and lost() belong to the page: go to a spot in the walk, leave it, and carry on without a film. */
+export function makeTour({ still, touch, plain, scrollTo, skip, lost }) {
+  const box = $('#tour'), v = $('#walk'), c = $('#reel'), play = $('#tplay'), name = $('#tname'), hint = $('#thint'), segs = $('#tsegs'), { seconds, rooms } = MARKS, end = (i) => rooms[i + 1]?.[1] ?? seconds;
+  const url = () => (innerWidth / innerHeight < 0.9 ? './tour/walk-tall.mp4' : './tour/walk.mp4');
+  const native = () => { v.src = url(); v.preload = 'auto'; v.controls = true; c.hidden = true; v.hidden = false; };
+  if (plain) { native(); return { step: () => 0, plain: native }; }
+
+  let film = null, dead = false, cur = 0, k = 0, shown = -1, room = -1, auto = -1, cut = false, lastGoal = -1, seen = false; // seen: a first picture has arrived
+  // browsers without frame access scrub an ordinary video instead
+  const scrub = () => {
+    c.hidden = true; v.hidden = false; v.preload = 'auto'; v.addEventListener('error', gone); v.src = url(); v.load(); v.play().then(() => v.pause()).catch(() => {});
+    film = { at(t) { if (v.readyState > 0 && !v.seeking && Math.abs(v.currentTime - t) > 0.5 / FPS) v.currentTime = Math.min(t, v.duration - 0.05); }, get ready() { return v.readyState > 1; }, get off() { return Math.abs(v.currentTime - cur) * FPS; } };
+  };
+  const gone = () => { if (dead) return; dead = true; stop(); lost(); };
+  const load = () => { if (film || dead) return; if (canReel()) film = makeReel(url(), c, FPS, (why) => (why === 'decoder' ? scrub() : gone())); else scrub(); };
 
   segs.innerHTML = rooms.map(([n], i) => `<button type="button" data-i="${i}" title="${n}" aria-label="${n}"></button>`).join('');
   const bars = [...segs.children]; bars.forEach((b, i) => b.style.setProperty('--w', (end(i) - rooms[i][1]).toFixed(1)));
-  // an interrupted start is only a pause or a jump; anything else means the browser wants a tap first
-  const go = () => { v.play().catch((e) => { if (e.name === 'NotAllowedError') { wants = false; label(); } }); };
-  const label = () => { play.textContent = v.ended ? 'Walk again' : wants ? 'Pause' : 'Play'; };
-  play.addEventListener('click', () => { if (v.ended) { v.currentTime = 0; wants = true; go(); } else { wants = !wants; if (wants) go(); else v.pause(); } label(); });
-  segs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; v.currentTime = rooms[b.dataset.i][1] + 0.05; if (!still) { wants = true; go(); } label(); });
-  v.addEventListener('ended', label); v.addEventListener('playing', label); label();
+  const label = () => { play.textContent = auto >= 0 ? 'Pause' : 'Play'; }, stop = () => { if (auto >= 0) { auto = -1; label(); } };
+  play.addEventListener('click', () => { auto = auto >= 0 ? -1 : lastGoal >= seconds - 0.5 ? 0 : Math.max(0, lastGoal); if (auto >= 0) scrollTo(auto / seconds); label(); });
+  segs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const t = rooms[b.dataset.i][1] + 0.4; if (auto >= 0) auto = t; scrollTo(t / seconds); });
+  $('#tskip').addEventListener('click', () => { stop(); skip(); });
+  for (const n of ['wheel', 'touchmove']) addEventListener(n, stop, { passive: true }); addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End)/.test(e.key) || (e.key === ' ' && e.target.tagName !== 'BUTTON')) stop(); }); label();
 
-  /** p is the house stage's scroll position, or -1 when it is off screen. Returns how much of the picture the film covers. */
-  return { step(p) {
-    if (p > 0.3) load();
-    if (!asked || dead || v.readyState < 2) { if (ready < 1 || dead) ready = 0; } else ready = Math.min(1, ready + Math.min(0.2, (performance.now() - last) / 500)); // arrives gently even if it loads late
-    last = performance.now();
-    const k = dead || p < 0 ? 0 : ready * smooth(range(p, 0.745, 0.768)) * (1 - smooth(range(p, 0.835, 0.862)));
-    if (k !== shown) { shown = k; box.style.opacity = k; box.style.visibility = k > 0.004 ? 'visible' : 'hidden'; box.style.pointerEvents = k > 0.5 ? 'auto' : 'none'; v.style.transform = p < HOLD ? `scale(${(1.12 - k * 0.12).toFixed(4)})` : ''; }
-    const now = k > 0.6; if (now !== on) { on = now; if (on && wants && !v.ended) go(); else v.pause(); } else if (on && wants && v.paused && !v.ended && !v.seeking && v.readyState > 2 && ++idle > 20) { idle = 0; go(); }
-    if (k > 0) { const t = v.currentTime, i = Math.max(0, rooms.findLastIndex((r) => r[1] <= t + 0.01)); if (i !== room) { room = i; name.textContent = rooms[i][0]; } bars.forEach((b, j) => b.style.setProperty('--k', `${(clamp((t - rooms[j][1]) / (end(j) - rooms[j][1])) * 100).toFixed(1)}%`)); }
-    return k;
-  } };
+  return { plain: native, get time() { return cur; }, get film() { return film; }, /** p: the stage's position, walk: how far through the house the scroll is (0..1), on: the stage is in view. Returns how much of the picture the film covers. */
+    step(p, walk, on, dt) {
+      if (on && p > 0.3) load(); if (dead || !film) return 0;
+      if (auto >= 0) { if (!on || Math.abs(walk * seconds - auto) > 1) stop(); /* they took over */ else { auto = Math.min(seconds, auto + dt); scrollTo(auto / seconds); if (auto >= seconds) stop(); } }
+      const goal = walk * seconds, leapt = lastGoal >= 0 && Math.abs(goal - lastGoal) > 9; lastGoal = goal;
+      // the camera eases after the scroll; a leap across the house is a short dip to black, not a blur of rooms
+      if (leapt && k > 0 && !still) cut = true;
+      if (cut) { if (+c.style.opacity === 0 || k === 0) cur = goal; } else if (still) cur = goal; else { cur = k === 0 ? goal : cur + (goal - cur) * (1 - Math.exp(-dt * (touch ? 8 : 13))); if (Math.abs(goal - cur) < 0.004) cur = goal; }
+      if (on && p > 0.3) film.at(cur);
+      if (cut && cur === goal && film.off < 3) cut = false;
+      const o = still ? (cut ? 0 : 1) : clamp((c.style.opacity === '' ? 1 : +c.style.opacity) + (cut ? -dt : dt) / 0.16); if (`${o}` !== c.style.opacity) c.style.opacity = v.style.opacity = o;
+      // the film arrives and leaves on its own clock, so nobody can stop halfway between two pictures
+      k = !on ? 0 : clamp(k + (walk > 0 && walk < 1 && (seen ||= film.ready) ? dt : -dt) / 0.45); const cover = k * k * (3 - 2 * k);
+      if (cover !== shown) { shown = cover; box.style.opacity = cover; box.style.visibility = cover > 0.004 ? 'visible' : 'hidden'; box.style.pointerEvents = cover > 0.5 ? 'auto' : 'none'; }
+      if (cover > 0) { const i = Math.max(0, rooms.findLastIndex((r) => r[1] <= cur + 1)); if (i !== room) { room = i; name.textContent = rooms[i][0]; } hint.style.opacity = clamp((5 - cur) / 1.5); bars.forEach((b, j) => b.style.setProperty('--k', `${(clamp((cur - rooms[j][1]) / (end(j) - rooms[j][1])) * 100).toFixed(1)}%`)); }
+      return cover;
+    } };
 }

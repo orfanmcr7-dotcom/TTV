@@ -19,6 +19,6 @@ python light.py solve 0 4 && python settle.py   # light, stored on every surface
 python film.py meter=make                       # exposure along the route
 python film.py keys=1 gb=2 spp=5 f=0:99999:1 out=wide
 python film.py keys=1 gb=2 spp=5 f=0:99999:1 out=tall w=432 h=936
-for k in 0 1 2 3; do python interp.py src=wide out=wide30 part=$k/4 & done; wait
-for k in 0 1 2 3; do python interp.py src=tall out=tall30 w=432 h=936 part=$k/4 & done; wait
-python encode.py src=wide30 out=../public/tour/walk.mp4 crf=21 & python encode.py src=tall30 out=../public/tour/walk-tall.mp4 crf=21 & wait
+for k in 0 1 2 3; do python interp.py src=wide out=wide30 blur=0 part=$k/4 & done; wait
+for k in 0 1 2 3; do python interp.py src=tall out=tall30 w=432 h=936 blur=0 part=$k/4 & done; wait
+python encode.py src=wide30 out=../public/tour/walk.mp4 crf=24 & python encode.py src=tall30 out=../public/tour/walk-tall.mp4 crf=24 & wait

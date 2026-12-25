@@ -2,7 +2,7 @@ import Lenis from 'lenis';
 import { PHOTOS, CAPABILITIES, EMAIL } from './content.js';
 import { clamp, lerp, range, smooth, outCubic } from './parts.js';
 import { makeWorld } from './world.js';
-import { makeTour, HOLD } from './tour.js';
+import { makeTour, HOLD, WALK } from './tour.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,11 +38,15 @@ $('#rail').innerHTML = PHASES.map(([n], i) => `<li><button type="button" data-i=
 let lenis = null;
 if (!still) lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
 const house = $('#top'), tower = $('#commercial'), contact = $('#contact'), pin = $('#pin'), nav = $('#nav');
-const glide = (y, duration = 1.6) => (lenis ? lenis.scrollTo(y, { duration, force: true }) : scrollTo(0, y));
+let passing = 0; // while the page is taking someone past the house, the walkthrough stays out of the way
+const glide = (y, duration = 1.6) => { passing = performance.now() + duration * 1000; if (lenis) lenis.scrollTo(y, { duration, force: true }); else scrollTo(0, y); };
+const leap = (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y));
+for (const n of ['wheel', 'touchmove']) addEventListener(n, () => { passing = 0; }, { passive: true });
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); glide(t.getBoundingClientRect().top + scrollY); history.replaceState(null, '', a.hash); if (a.className === 'skip') { t.tabIndex = -1; t.focus({ preventScroll: true }); } });
-// the stage scrolls through p, but rests at the front door while the walkthrough plays
-const rest = () => house.offsetHeight * 160 / 1160, stageY = (p) => house.offsetTop + p * (house.offsetHeight - innerHeight - rest()) + (p > HOLD ? rest() : p === HOLD ? rest() * 0.12 : 0);
+// the stage scrolls through p, but rests at the front door while the visitor walks through the house
+const rest = () => (root.classList.contains('nofilm') ? 0 : house.offsetHeight * 1600 / 2600), stageY = (p) => house.offsetTop + p * (house.offsetHeight - innerHeight - rest()) + (p > HOLD ? rest() : 0);
 const stageP = (r) => { const e = rest(), l = Math.max(1, r.height - innerHeight - e), x = -r.top, a = HOLD * l; return clamp(x < a ? x / l : x < a + e ? HOLD : (x - e) / l); };
+const walkY = (w) => lerp(stageY(WALK[0]), stageY(WALK[1]), w), walkAt = () => clamp((scrollY - walkY(0)) / (walkY(1) - walkY(0)));
 $('#rail').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) glide(stageY(JUMP[b.dataset.i]), 2.2); });
 $('#play').addEventListener('click', () => (lenis ? lenis.scrollTo(stageY(0.675), { duration: 17, easing: (t) => lerp(t, smooth(t), 0.6) }) : glide(stageY(0.3))));
 
@@ -50,9 +54,10 @@ $('#play').addEventListener('click', () => (lenis ? lenis.scrollTo(stageY(0.675)
 let dirty = true;
 let world = null; const canvas = $('#gl');
 try { world = makeWorld(canvas, CAPABILITIES.length, small); } catch (err) { root.classList.add('nogl'); console.info('3D is unavailable here, showing the plain page.', err.message); }
-canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('nogl'); world = null; });
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('nogl'); world = null; tour.plain?.(); });
 
-const tour = makeTour({ still, plain: !world });
+const tour = makeTour({ still, touch, plain: !world, scrollTo: (w) => leap(walkY(w)), skip: () => { leap(walkY(1)); glide(stageY(0.885)); },
+  lost: () => { const y = scrollY, a = stageY(HOLD), e = rest(); root.classList.add('nofilm'); lenis?.resize(); if (y > a) leap(Math.max(a, y - e)); measure(); dirty = true; } }); // no film: the 3D camera walks in by itself
 if (world) setTimeout(async () => { await world?.settled(); await world?.warm(); dirty = true; }, 600);
 let W, H; const size = () => { W = innerWidth; H = canvas.clientHeight || innerHeight; world?.resize(W, H); dirty = true; };
 addEventListener('resize', size); size();
@@ -76,7 +81,7 @@ const NIGHT = [[20, 3, 46], [6, 6, 0]];
 let lastF = 0, lastP = -1, lastY = 0, lastT = -1, prev = 0, slow = 0, seen = 0, last = 0;
 
 function frame(now) {
-  lenis?.raf(now); requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  lenis?.raf(now); requestAnimationFrame(frame); const dt = Math.min(0.25, (now - last) / 1000); last = now;
   const hr = house.getBoundingClientRect(), tr = tower.getBoundingClientRect(), cr = contact.getBoundingClientRect(), cw = crew.parentElement.getBoundingClientRect(), y = scrollY;
   for (const t of turns) { const v = outCubic(clamp((y + innerHeight - t.top) / (innerHeight * 0.5))); if (Math.abs(v - t.v) > 0.002) { t.v = v; t.el.style.setProperty('--v', v.toFixed(3)); } }
   const onHouse = hr.bottom > 0, onTower = tr.top < innerHeight && tr.bottom > 0, onContact = cr.top < innerHeight && cr.bottom > 0;
@@ -87,7 +92,7 @@ function frame(now) {
   nav.classList.toggle('dark', (onHouse && day) || (!under(hr) && !under(tr) && !under(cr))); nav.classList.toggle('red', under(tr));
   if (cw.top < innerHeight && cw.bottom > 0 && !still) crew.style.transform = `translate3d(0,${-15 * clamp((innerHeight - cw.top) / (innerHeight + cw.height))}%,0)`;
   if (!world) return;
-  const film = tour.step(onHouse ? p : -1);
+  const film = tour.step(p, now < passing ? 0 : walkAt(), onHouse, dt);
   if (onHouse || onTower) { const gap = now - prev; if (gap < 400) { seen++; if (gap > 30) slow++; } if (seen >= 60) { if (slow > 36 && world.relax()) dirty = true; seen = slow = 0; } }
   prev = now;
 

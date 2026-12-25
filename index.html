@@ -38,8 +38,9 @@
     <div class="cap" data-in=".48" data-out=".6"><h2>Then the skin.</h2><p>Sheathing, roof, windows, and brick laid course by course.</p></div>
     <div class="cap" data-in=".625" data-out=".71"><h2>Then we hand you the keys.</h2><p>Go on in. The door’s open.</p></div>
     <div id="tour" role="group" aria-label="Walk through the finished house">
-      <video id="walk" muted playsinline preload="none" poster="./tour/start.webp" aria-label="A first-person walk through every room of the mansion"></video>
-      <div class="tbar"><button class="btn" type="button" id="tplay">Pause</button><p id="tname" aria-live="polite">Front door</p><div class="tsegs" id="tsegs" role="group" aria-label="Jump to a room"></div></div>
+      <canvas id="reel" role="img" aria-label="A first-person walk through every room of the mansion"></canvas>
+      <video id="walk" hidden muted playsinline preload="none" poster="./tour/start.webp" aria-label="A first-person walk through every room of the mansion"></video>
+      <div class="tbar"><button class="btn" type="button" id="tplay">Play</button><p id="tname" aria-live="polite">Front door</p><p id="thint">Scroll to walk</p><div class="tsegs" id="tsegs" role="group" aria-label="Jump to a room"></div><button class="btn" type="button" id="tskip">Skip tour</button></div>
     </div>
     <img id="real" src="./photos/kitchen-island.webp" alt="A finished TTT Ventures kitchen: white cabinetry, a dark island and pale plank floors" width="1000" height="667">
     <div id="seam" aria-hidden="true"></div>
