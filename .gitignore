@@ -10,6 +10,7 @@ film/tex/
 film/scans/
 film/light/
 film/wide*/
+film/hd*/
 film/tall*/
 film/*.blend*
 film/*.npy

@@ -50,9 +50,9 @@ export function makeReel(url, canvas, fps, onFail) {
   const open = async () => {
     const r = await fetch(url, { headers: { Range: `bytes=0-${PART - 1}` } }); if (!r.ok) throw new Error(r.status);
     const first = await r.arrayBuffer(); const whole = r.status === 200, total = whole ? first.byteLength : +r.headers.get('Content-Range').split('/')[1];
-    const f = readIndex(first); data = new Uint8Array(total); data.set(new Uint8Array(first)); have = new Uint8Array(Math.ceil(total / PART)); if (whole) have.fill(2); else have[0] = 2;
-    const ok = await VideoDecoder.isConfigSupported(conf(f)).catch(() => null); if (!ok?.supported) return fail('decoder');
-    canvas.width = f.width; canvas.height = f.height; film = f; want = Math.min(want, f.count - 1); load(); next();
+    if (over) return; const f = readIndex(first); data = new Uint8Array(total); data.set(new Uint8Array(first)); have = new Uint8Array(Math.ceil(total / PART)); if (whole) have.fill(2); else have[0] = 2;
+    const ok = await VideoDecoder.isConfigSupported(conf(f)).catch(() => null); if (!ok?.supported) return fail('decoder'); if (over) return;
+    film = f; want = Math.min(want, f.count - 1); load(); next();
   };
 
   /* decode, one group of frames at a time */
@@ -76,19 +76,21 @@ export function makeReel(url, canvas, fps, onFail) {
       const q = { got: new Map() }; groups.set(a, q); busy = true; const t = performance.now();
       try { if (!dec || dec.state === 'closed') start(); for (let n = a; n <= b; n++) dec.decode(new EncodedVideoChunk({ type: n === a ? 'key' : 'delta', timestamp: Math.round(n * 1e6 / fps), data: data.subarray(film.pos[n], film.pos[n] + film.size[n]) })); if (await stuck(dec.flush())) { close(); if (copy) bad++; copy = true; if (bad > 3) fail('decoder'); } }
       catch { groups.delete(a); for (const x of q.got.values()) x.close(); dec = null; if (++bad > 3) fail('decoder'); }
-      cost += (Math.min(400, performance.now() - t) - cost) * 0.3; busy = false; if (!over) next(); return;
+      const took = performance.now() - t; cost += (Math.min(400, took) - cost) * 0.3; self.late = took > 170 ? self.late + 1 : 0; busy = false; if (!over) next(); return;
     }
   };
 
-  open().catch(() => fail('network'));
-  return {
+  const self = {
+    late: 0, starved: 0, // groups in a row that took too long to prepare, and ms spent waiting for the download
     /** Shows the frame at this time, or the closest one ready. Call it every frame. */
     at(time) {
-      if (over) return; const n = Math.max(0, Math.min((film?.count ?? 1e9) - 1, Math.round(time * fps))); if (!film) { want = n; return; } const now = performance.now(); if (tick) speed += ((n - want) / Math.max(4, now - tick) - speed) * 0.3; tick = now; if (n !== want) { dir = n > want ? 1 : -1; want = n; load(); } next();
+      if (over) return; const n = Math.max(0, Math.min((film?.count ?? 1e9) - 1, Math.round(time * fps))); if (!film) { want = n; return; } const now = performance.now(); if (tick) speed += ((n - want) / Math.max(4, now - tick) - speed) * 0.3; self.starved = tick && !loaded(keyOf(n), n) ? self.starved + Math.min(250, now - tick) : 0; tick = now; if (n !== want) { dir = n > want ? 1 : -1; want = n; load(); } next();
       if (shown === want) return; let best = shown, gap = shown < 0 ? 1e9 : Math.abs(shown - want), pic = null;
       for (const q of groups.values()) for (const [k, b] of q.got) { const d = Math.abs(k - want); if (d < gap) { gap = d; best = k; pic = b; } }
-      if (pic) { g.drawImage(pic, 0, 0); shown = best; }
+      if (pic) { if (canvas.width !== film.width) { canvas.width = film.width; canvas.height = film.height; } g.drawImage(pic, 0, 0); shown = best; }
     },
-    get ready() { return shown >= 0; }, get off() { return shown < 0 ? 1e9 : Math.abs(shown - want); },
+    get ready() { return shown >= 0; }, get off() { return shown < 0 ? 1e9 : Math.abs(shown - want); }, close() { over = true; close(); },
   };
+  open().catch(() => fail('network'));
+  return self;
 }
