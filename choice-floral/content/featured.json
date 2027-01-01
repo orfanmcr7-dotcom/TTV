@@ -1,0 +1,138 @@
+{
+ "hero": [
+  {
+   "wide": "6aed166201acf",
+   "tall": "693771a0815f6"
+  },
+  {
+   "wide": "693770882d75f",
+   "tall": "6aed1cf2bd5af"
+  },
+  {
+   "wide": "66b65e2dc7caf",
+   "tall": "693771b9bc302"
+  },
+  {
+   "wide": "693770878e6e6",
+   "tall": "6937718896c0e"
+  }
+ ],
+ "wedding-stages": [
+  "6aed1cf2bd5af",
+  "66b65e2dc7caf",
+  "664605ad7192f",
+  "6aed166201acf",
+  "6937708ac22bf",
+  "693770878e6e6",
+  "693771b9bc302",
+  "67f7eea097dd6",
+  "67ef41d207dbe",
+  "693771a0815f6",
+  "693770987e091",
+  "6aed1d052563a"
+ ],
+ "wedding-stages:cover": [
+  "6aed166201acf"
+ ],
+ "pipe-and-drape": [
+  "69ab0b7b8c669",
+  "69ab0b611b734",
+  "63a84c67c63ff",
+  "69ab0b78cb640",
+  "63a84c67c4c33"
+ ],
+ "pipe-and-drape:cover": [
+  "69ab0b611b734"
+ ],
+ "ceiling-draping": [
+  "69ab0c4d0a830",
+  "69ab0d337da5f",
+  "69ab0c4d07f7d",
+  "69ab0dc5d2641"
+ ],
+ "ceiling-draping:cover": [
+  "69ab0c4d0a830"
+ ],
+ "throne-chairs": [
+  "67f6ade608e04",
+  "67f6ade9c9493",
+  "693782b673cb9",
+  "693782bc863f1",
+  "693782b3c16a4"
+ ],
+ "throne-chairs:cover": [
+  "693782b673cb9"
+ ],
+ "bridal-bouquets": [
+  "693774888bc34",
+  "67ef40847cc5d",
+  "67ef4084f16b2",
+  "67ef40283637b",
+  "67ef402713405",
+  "67ef4028a8e44",
+  "67ef40269d623",
+  "67ef40260ae60",
+  "6397a569b59ac",
+  "635ffb3707d71",
+  "6397a569b8505",
+  "6397a56c02867",
+  "6937748d81b31",
+  "6937748ea1204"
+ ],
+ "bridal-bouquets:cover": [
+  "693774888bc34"
+ ],
+ "centerpieces": [
+  "6937784cac841",
+  "693778413ae6c",
+  "64e3ba891dcc0",
+  "6646066275f43",
+  "64cbe8f8b4258",
+  "67f6ad9322c7e",
+  "693778381136b",
+  "67ef482d4164f",
+  "67ef482d877a0",
+  "6aed1de790e51",
+  "69377848a93fe",
+  "6553bbe8b9f0d",
+  "664606671328d",
+  "67ef482b88c5e",
+  "67f6ad96e23aa",
+  "64e3ba8e1deb9",
+  "67ef482e00538",
+  "67ef482d35570",
+  "67ef4823a2850",
+  "693777e138029"
+ ],
+ "centerpieces:cover": [
+  "6937784cac841"
+ ],
+ "about": [
+  "69377c8101413",
+  "69377ca682cf3",
+  "63effde06f677"
+ ],
+ "schedule-a-tour": [
+  "69377e95e65d0",
+  "69377d088a315",
+  "69377cdcf088b"
+ ],
+ "our-consultation": [
+  "69ab0ffd9cda0",
+  "69377ec773024",
+  "69377ed19e27c"
+ ],
+ "additional-consultation": [
+  "693781c995dac",
+  "693781ba04a39",
+  "693781e51e2c2"
+ ],
+ "last": [
+  "63fbef94af967"
+ ],
+ "focus": {
+  "throne-chairs/693782b673cb9": "50% 22%",
+  "throne-chairs/67f6ade9c9493": "50% 18%",
+  "throne-chairs/693782bc863f1": "50% 20%"
+ }
+}

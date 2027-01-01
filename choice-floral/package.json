@@ -1,0 +1,19 @@
+{
+  "name": "choice-floral-design",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "photos": "node scripts/encode-photos.mjs",
+    "check": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "lenis": "^1.3.32"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6"
+  }
+}

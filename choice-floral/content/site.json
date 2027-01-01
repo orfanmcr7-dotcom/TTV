@@ -1,0 +1,91 @@
+{
+  "url": "https://www.choicefloraldesign.com",
+  "base": "/",
+  "business": {
+    "name": "Choice Floral Design",
+    "street": "14641 Lee Highway, Suite 101", "city": "Centreville", "state": "VA", "zip": "20121",
+    "lat": 38.833626, "lng": -77.4541574,
+    "phone": "+1-703-822-1237",
+    "email": "choiceflorald@gmail.com",
+    "hours": "By appointment only.",
+    "map": "https://www.google.com/maps/search/?api=1&query=14641+Lee+Highway+Suite+101%2C+Centreville%2C+VA+20121",
+    "directions": [
+      { "name": "Google Maps", "url": "https://www.google.com/maps/dir/?api=1&destination=14641+Lee+Highway+Suite+101%2C+Centreville%2C+VA+20121" },
+      { "name": "Waze", "url": "https://waze.com/ul?q=14641+Lee+Highway+Suite+101%2C+Centreville%2C+VA+20121&ll=38.833626,-77.4541574&navigate=yes" },
+      { "name": "Moovit", "url": "https://moovit.com/?to=14641+Lee+Highway+suite+101%2C+Centreville%2C+VA+20121%2C+USA&tll=38.833626_-77.4541574&metroId=1" }
+    ],
+    "social": [{ "name": "Instagram", "url": "https://instagram.com/choicefloralde" }]
+  },
+  "seo": {
+    "homeTitle": "Choice Floral Design | Wedding and event decoration, Centreville, VA",
+    "homeDesc": "Wedding decoration and event company in the DMV area since 2020. Wedding stages, draping, throne chairs, bridal bouquets, centerpieces and flower walls in fresh and silk flowers.",
+    "portfolioDesc": "The full Choice Floral Design portfolio: wedding stages, pipe and drape, ceiling draping, throne chairs, bridal bouquets, centerpieces and flower walls, in photographs and video."
+  },
+  "hero": {
+    "line1": "Your dream wedding,", "line2": "beautifully designed.",
+    "sub": "Creating unforgettable wedding and event experiences through the beauty of fresh and silk flowers."
+  },
+  "about": {
+    "steps": [
+      { "heading": "Our passion is driven by the beauty of fresh and silk flowers.", "text": ["We are a wedding decoration and event company based in the DMV area since 2020."] },
+      { "heading": "Our goal is to enhance your event with the essence of floral.", "text": ["We offer services for wedding decoration and events, social events, or any other celebration."] }
+    ]
+  },
+  "services": [
+    { "slug": "wedding-stages", "name": "Wedding Stages", "alt": "Wedding stage", "text": ["Arches, backdrops, sofas and head tables, dressed in flowers."], "desc": "Wedding stage decoration by Choice Floral Design in Centreville, VA: flower arches, backdrops, sofas and head tables in fresh and silk flowers." },
+    { "slug": "pipe-and-drape", "name": "Pipe & Drape", "alt": "Pipe and drape", "text": ["Curtained backdrops and fabric walls that set the room."], "desc": "Pipe and drape for weddings and events from Choice Floral Design in Centreville, VA, serving the DMV area." },
+    { "slug": "ceiling-draping", "name": "Ceiling Draping", "alt": "Ceiling draping", "text": ["Fabric swept overhead, so the whole room belongs to the day."], "desc": "Ceiling draping for weddings and events from Choice Floral Design in Centreville, VA, serving the DMV area." },
+    { "slug": "throne-chairs", "name": "Throne Chairs", "alt": "Throne chairs", "text": ["A seat worthy of the two of you."], "desc": "Throne chairs for weddings and events from Choice Floral Design in Centreville, VA, serving the DMV area." },
+    { "slug": "bridal-bouquets", "name": "Bridal Bouquets", "alt": "Bridal bouquet", "text": ["Bouquets to carry, in fresh and silk flowers."], "desc": "Bridal bouquets in fresh and silk flowers from Choice Floral Design in Centreville, VA, serving the DMV area." },
+    { "slug": "centerpieces", "name": "Centerpieces", "alt": "Centerpiece", "text": ["Tall stands, low arrangements and candlelight for every table."], "desc": "Wedding and event centerpieces in fresh and silk flowers from Choice Floral Design in Centreville, VA, serving the DMV area." },
+    { "slug": "flower-walls", "name": "Flower Walls", "alt": "Flower wall", "text": ["A full wall of flowers to stand in front of."], "desc": "Flower walls for weddings and events from Choice Floral Design in Centreville, VA, serving the DMV area." }
+  ],
+  "album": { "slug": "events-and-studio", "name": "Events & Studio", "alt": "Event decoration" },
+  "portfolio": { "heading": "The whole portfolio" },
+  "consultation": {
+    "heading": "Three visits to your wedding day",
+    "steps": [
+      { "title": "Schedule a Tour", "when": "The first consultation", "photos": "schedule-a-tour", "text": [
+        "We are so excited that you want to tour Choice. With each tour you will be able to experience and get a feel of our beautiful indoors.",
+        "In the first consultation our client service reps will go over some basic and preliminary pricing based on the design requirements, and further establish the design, including color palettes and floral expectations.",
+        "From this meeting we are happy to provide a proposal and estimate."
+      ] },
+      { "title": "Our Consultation", "when": "Any time before your special day", "photos": "our-consultation", "text": [
+        "We get you beyond the planning process and on to enjoying your wedding day, getting over the design and detail.",
+        "At this meeting, creative input and discussion reach a new level. We will discuss in more detail your color palette and the style you would like to represent at your wedding or event.",
+        "While some of our clients may have existing ideas they would like us to replicate, others may want to investigate new ideas. We are always excited to give creative input to make your event one of a kind.",
+        "Any custom work or additions can be assessed and quoted at this time."
+      ] },
+      { "title": "Additional Consultation", "when": "About two weeks before the event", "photos": "additional-consultation", "text": [
+        "Most of our clients can expect to visit us one time for the final details. Some of our more detailed assignments may require additional time together.",
+        "This appointment is to finalize numbers and make any last changes or revisions to the file."
+      ] }
+    ]
+  },
+  "invite": ["With each tour you will be able to experience and get a feel of our beautiful indoors. From this meeting we are happy to provide a proposal and estimate."],
+  "contact": {
+    "heading": "Come and see us",
+    "intro": ["Tell us about your event and we will arrange your visit."],
+    "formTitle": "Consultation inquiry",
+    "eventTypes": ["Wedding", "Event", "Social event", "Other celebration"]
+  },
+  "footer": { "copyright": "Copyright © 2027 All rights reserved", "terms": "Terms", "privacy": "Privacy" },
+  "legal": {
+    "terms": { "title": "Terms", "body": [
+      { "h": "Proposals and estimates" }, { "p": "Basic and preliminary pricing is discussed at your first consultation, based on your design requirements. From that meeting we provide a proposal and estimate." },
+      { "h": "Custom work and additions" }, { "p": "Any custom work or additions can be assessed and quoted at your consultation." },
+      { "h": "Final numbers and changes" }, { "p": "Numbers, last changes and revisions are finalized at an appointment usually held about two weeks before the event." },
+      { "h": "Visits" }, { "p": "We see clients by appointment only." }
+    ] },
+    "privacy": { "title": "Privacy", "body": [
+      { "h": "What you send us" }, { "p": "When you use the inquiry form, the details you enter (your name, phone, email, event date, event type, venue, design requirements and message) are emailed to us so that we can answer you. If you subscribe, we receive the email address you enter." },
+      { "h": "How it reaches us" }, { "p": "Both forms are delivered to our inbox by FormSubmit, a form delivery service." },
+      { "h": "While you browse" }, { "p": "This website does not set cookies and does not use advertising or analytics trackers." },
+      { "h": "Links to other services" }, { "p": "Links to Instagram, Google Maps, Waze and Moovit open those services, which have their own privacy policies." }
+    ] }
+  },
+  "redirects": {
+    "who-we-are": "#about", "schedule-a-tour": "#consultation", "our-consultation": "#consultation", "additional-consultation": "#consultation", "contact": "#contact",
+    "stages": "wedding-stages/", "pipe-drops-1": "pipe-and-drape/", "ceiling-draps": "ceiling-draping/", "throne-chair": "throne-chairs/", "bride-bouquets": "bridal-bouquets/", "flower-wall-1-1": "flower-walls/"
+  }
+}
