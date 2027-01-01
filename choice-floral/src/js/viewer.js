@@ -63,25 +63,38 @@ function slide(p) {
   box.append(lo, hi); el.append(box); el._p = p; el._box = box; if (p.video) box.insertAdjacentHTML('beforeend', '<span class="v-play" aria-hidden="true"></span>'); return el;
 }
 
+// Safari only plays a video its host can send in pieces. Some static hosts send whole files, so ask once, and if this
+// host is one of them, fetch the file and play it from memory: that works, and seeks, everywhere.
+let pieces = false;
+async function source(p, signal) {
+  const url = film(p); if (pieces) return url;
+  const r = await fetch(url, { headers: { Range: 'bytes=0-1' }, signal });
+  if (!r.ok) throw new Error(r.status);
+  if (r.status === 206) { pieces = true; return url; }
+  return URL.createObjectURL(await r.blob());
+}
+
 /** The video in view gets a player; every other slide stays a still frame. Starts silent, sound is one tap away. */
 function player() {
   const el = state.slides[state.n], p = state.list[state.n];
   if (state.film?.el === el) return;
   state.film?.stop(); state.film = null; ui.classList.toggle('filming', !!p.video);
   if (!p.video) return;
-  const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, loop: true, preload: 'auto', src: film(p) }); v.setAttribute('aria-label', p.alt);
+  const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, loop: true, preload: 'auto' }); v.setAttribute('aria-label', p.alt);
   const bar = document.createElement('div'); bar.className = 'v-ctl';
   bar.innerHTML = `<button type="button" class="v-pp">Play</button><input type="range" min="0" max="1000" value="0" aria-label="Position in the video"><span>${clock(0)} / ${clock(p.video)}</span><button type="button" class="v-snd">Unmute</button>`;
   const [pp, seek, time, snd] = bar.children, sync = () => { const on = !v.paused; pp.textContent = on ? 'Pause' : 'Play'; el.classList.toggle('playing', on); };
-  const toggle = () => (v.paused ? v.play().catch(() => {}) : v.pause());
+  const halt = new AbortController(); let want = !reduced;
+  const toggle = () => { if (!v.src) want = !want; else if (v.paused) v.play().catch(() => {}); else v.pause(); };
   pp.onclick = toggle; snd.onclick = () => { v.muted = !v.muted; snd.textContent = v.muted ? 'Unmute' : 'Mute'; };
   seek.oninput = () => { if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; };
   v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('playing', () => v.classList.add('on'));
   v.addEventListener('timeupdate', () => { if (!v.duration) return; seek.value = (v.currentTime / v.duration) * 1000; seek.style.setProperty('--p', `${seek.value / 10}%`); time.textContent = `${clock(v.currentTime)} / ${clock(v.duration)}`; });
-  v.addEventListener('error', () => { if (v.getAttribute('src')) time.textContent = 'This video could not be loaded'; });
+  const fail = () => { time.textContent = 'This video could not be loaded'; };
+  v.addEventListener('error', () => { if (v.getAttribute('src')) fail(); });
   el._box.insertBefore(v, el._box.querySelector('.v-play')); el._box.append(bar);
-  state.film = { el, toggle, stop: () => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); bar.remove(); el.classList.remove('playing'); } };
-  if (!reduced) v.play().catch(() => {});
+  state.film = { el, toggle, stop: () => { halt.abort(); v.pause(); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); v.remove(); bar.remove(); el.classList.remove('playing'); } };
+  source(p, halt.signal).then((s) => { if (halt.signal.aborted) return URL.revokeObjectURL(s); v.src = s; if (want) v.play().catch(() => {}); }).catch(() => { if (!halt.signal.aborted) fail(); });
 }
 
 export function open(list, n, origin) {
