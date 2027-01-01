@@ -219,5 +219,8 @@ ${contact(R0)}
   out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${real.map((f) => { const s = by[f.replace(/\/$/, '')]; return `<url><loc>${site.url}/${f}</loc>${s ? s.photos.map((p) => `<image:image><image:loc>${site.url}/photos/${s.slug}/${p.id}-l.webp</image:loc></image:image>`).join('') : ''}</url>`; }).join('')}</urlset>\n`;
   out['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`;
   out['_redirects'] = Object.entries(site.redirects).map(([o, t]) => `/${o} /${t} 301\n/${o}/* /${t} 301`).join('\n') + '\n/centerpieces/item-id-* /centerpieces/ 301\n';
+  // Netlify and Cloudflare Pages read this file. Preview addresses stay out of search results; the real domain does not.
+  const keep = (path, age) => `${path}\n  Cache-Control: public, max-age=${age}`;
+  out['_headers'] = ['/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin', keep('/photos/*', 2592000), keep('/video/*', 2592000), keep('/fonts/*', 31536000), keep('/assets/*', 31536000), 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex', 'https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex'].join('\n\n') + '\n';
   return out;
 }
